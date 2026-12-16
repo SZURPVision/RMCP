@@ -1,5 +1,5 @@
-// 版本: 2026 V2.0.0
-// 来源: RoboMaster 2026 机甲大师高校系列赛通信协议 V2.0.0（20260626）
+// 版本: 2027 V1.0.0
+// 来源: RoboMaster 2027 机甲大师高校系列赛通信协议 V1.0.0（20261029）
 
 syntax = "proto3";
 
@@ -8,11 +8,11 @@ package rmcp;
 // 2.2.1 KeyboardMouseControl
 // 用途：传输鼠标键盘输入
 message KeyboardMouseControl {
-  // 鼠标 x轴移动速度，负值标识向左移动
+  // 鼠标 x轴移动速度，负值表示向左移动
   optional int32 mouse_x = 1;         
-  // 鼠标 y轴移动速度，负值标识向下移动
+  // 鼠标 y轴移动速度，负值表示向下移动
   optional int32 mouse_y = 2;         
-  // 鼠标滚轮移动速度，负值标识向后滚动
+  // 鼠标滚轮移动速度，负值表示向后滚动
   optional int32 mouse_z = 3;         
   // 左键是否按下（false=抬起, true=按下）
   optional bool left_button_down = 4; 
@@ -25,9 +25,9 @@ message KeyboardMouseControl {
 }
 
 // 2.2.2 CustomControl
-// 用途：最大 30字节的自定义数据
+// 用途：最大 60字节的自定义数据
 message CustomControl {
-  // 最大 30字节的自定义数据
+  // 最大 60字节的自定义数据
   optional bytes data = 1;
 }
 
@@ -52,7 +52,7 @@ message GameStatus {
   optional bool is_paused = 8;
   // 当局胜者（0=平局, 1=红方胜利, 2=蓝方胜利），仅在 current_stage=5（比赛结算中）时有效，其余时间发送 255
   optional uint32 game_result = 9;
-  // 比赛结束原因（1=基地被摧毁, 2=基地剩余血量, 3=前哨站剩余血量, 4=前哨站是否被击毁过, 5=全队总攻击伤害, 6=全队机器人总剩余血量, 7=平局, 8=异常终止, 9=主裁判手动判定胜负），仅在 current_stage=5 时有效，其余时间发送 255
+  // 比赛结束原因（1=基地被摧毁, 2=控制度, 3=全队总攻击伤害, 4=全队机器人总剩余血量, 5=平局, 6=异常终止, 7=主裁判手动判定胜负），仅在 current_stage=5 时有效，其余时间发送 255
   optional uint32 end_reason = 10;
 }
 
@@ -61,25 +61,25 @@ message GameStatus {
 message GlobalUnitStatus {
   // 己方基地当前血量（0=已摧毁）
   optional uint32 base_health = 1;          
-  // 己方基地状态
+  // 己方基地状态（0=拥有100%防御增益; 1=不拥有100%防御增益，护甲未展开; 2=不拥有100%防御增益，护甲展开。下字段7同）
   optional uint32 base_status = 2;          
-  // 己方基地当前护盾值（0=无护盾）
-  optional uint32 base_shield = 3;          
-  // 己方前哨站当前血量（0=已摧毁）
-  optional uint32 outpost_health = 4;       
-  // 己方前哨站状态
-  optional uint32 outpost_status = 5;       
+  // 己方基地阵地控制状态（1 为被己方完全控制，2 为被对方临时控制）
+  optional uint32 base_control_state = 3;          
+  // R前哨站当前血量（0=已摧毁）
+  optional uint32 outpost_r_health = 4;
+  // R前哨站状态 （1 为被己方完全控制，2为被己方临时控制，3 为被对方临时控制，4 为被对方完全控制，下字段10同）
+  optional uint32 outpost_r_control_state = 5;
   // 对方基地当前血量（0=已摧毁）
   optional uint32 enemy_base_health = 6;    
   // 对方基地状态
   optional uint32 enemy_base_status = 7;    
-  // 对方基地当前护盾值（0=无护盾）
-  optional uint32 enemy_base_shield = 8;    
-  // 对方前哨站当前血量（0=已摧毁）
-  optional uint32 enemy_outpost_health = 9; 
-  // 对方前哨站状态
-  optional uint32 enemy_outpost_status = 10;
-  // 所有机器人血量
+  // 对方基地阵地控制状态（1 为被对方完全控制，2 为被己方临时控制）
+  optional uint32 enemy_base_control_state = 8;    
+  // B前哨站当前血量（0=已摧毁）
+  optional uint32 outpost_b_health = 9;
+  // B前哨站状态
+  optional uint32 outpost_b_control_state = 10;
+  // 所有机器人血量（按己方 1、3、4、7 号，对方 1、3、4、7 号的顺序发送）
   repeated uint32 robot_health = 11;        
   // 己方机器人剩余累计发弹量
   repeated int32 robot_bullets = 12;        
@@ -87,7 +87,13 @@ message GlobalUnitStatus {
   optional uint32 total_damage_ally = 13;   
   // 对方累计总伤害
   optional uint32 total_damage_enemy = 14;  
+  // 己方累计控制度
+  optional uint32 total_cp_ally = 15;
+  // 对方累计控制度
+  optional uint32 total_cp_enemy = 16;
 }
+// 注：字段编号3、5、8、10根据实际含义重命名了。
+// 原协议命名分别为 3- base_shield、5- outpost_R_status、8- enemy_base_shield、10- outpost_B_status
 
 // 2.2.5 GlobalLogisticsStatus
 // 用途：同步全局后勤信息
@@ -96,7 +102,7 @@ message GlobalLogisticsStatus {
   optional uint32 remaining_economy = 1;     
   // 己方累计总经济
   optional uint64 total_economy_obtained = 2;
-  // 己方科技等级（工程机器人曾装配最高难度）
+  // 己方科技等级（重装机器人已成功装配的最高难度）
   optional uint32 tech_level = 3;
   // 己方加密等级（雷达解析信息波机制）
   optional uint32 encryption_level = 4;
@@ -105,16 +111,32 @@ message GlobalLogisticsStatus {
 // 2.2.6 GlobalSpecialMechanism
 // 用途：同步正在生效的全局特殊机制
 message GlobalSpecialMechanism {
-  // 正在生效的机制 ID列表
+  // 正在生效的机制 ID列表（1=己方堡垒被对方激活计时，2=对方堡垒被己方激活计时，3=R 前哨阵地激活计时，4=B 前哨阵地激活计时，5=R 基地阵地激活计时，6=B 基地阵地激活计时）
   repeated uint32 mechanism_id = 1;     
-  // 对应的时间参数（秒）
+  // 对应的时间参数（秒）（对于ID 3~6,符号表示方向，＜0 为对方正在推进激活进度，＞0 为己方正在推进激活进度，0 为激活状态无变化。）
   repeated int32 mechanism_time_sec = 2;
 }
 
 // 2.2.7 Event
 // 用途：全局事件通知
 message Event {
-  // 事件编号（1=击杀事件, 2=前哨站被摧毁事件, 3=当前大能量机关被成功激活, 4=能量机关进入已激活状态, 5=己方英雄造成狙击伤害, 6=对方英雄造成狙击伤害, 7=对方呼叫空中支援, 8=对方空中支援被反制, 9=飞镖命中, 10=对方飞镖闸门开启, 11=基地遭到攻击, 12=对方前哨站停转, 13=对方基地护甲展开, 14=装配过程对方请求四级装配进入强制退出缓冲期, 15=装配结果事件）
+  // 事件编号
+  //  1 = 击杀事件
+  //  2 = 前哨站被摧毁事件
+  //  3 = 当前大能量机关被成功激活的灯臂数量、平均环数（比如 10,9.6）
+  //  4 = 能量机关进入已激活状态
+  //  5 = R 前哨阵地改变控制状态
+  //  6 = B 前哨阵地改变控制状态
+  //  7 = R 基地阵地改变控制方
+  //  8 = B 基地阵地改变控制方
+  //  9 = 飞镖命中
+  // 10 = 对方飞镖闸门开启
+  // 11 = 基地遭到攻击
+  // 12 = 对方前哨站停转
+  // 13 = 对方基地护甲展开
+  // 14 = 重装战亡临时激活，进入强制退出缓冲期
+  // 15 = 装配结果事件
+  // 16 = 重装机器人成功安装模块化 42mm 发射机构
   optional int32 event_id = 1;
   // 事件参数（含义随 event_id 变化）
   optional string param = 2;
@@ -204,8 +226,8 @@ message RobotDynamicStatus {
   optional float current_heat = 2;             
   // 上一次弹丸射速
   optional float last_projectile_fire_rate = 3;
-  // 当前剩余底盘能量
-  optional uint32 current_chassis_energy = 4;  
+  // 保留位
+  optional uint32 reserved = 4;
   // 当前缓冲能量
   optional uint32 current_buffer_energy = 5;   
   // 当前经验值
@@ -229,15 +251,15 @@ message RobotDynamicStatus {
 // 2.2.12 RobotModuleStatus
 // 用途：机器人各模块运行状态
 message RobotModuleStatus {
-  // 电源管理模块状态
+  // 电源管理模块状态（0=离线，1=在线，2=因安装不规范被视为离线；下字段2-10同）
   optional uint32 power_manager = 1;          
   // RFID模块状态
   optional uint32 rfid = 2;                   
   // 灯条模块状态
   optional uint32 light_strip = 3;            
-  // 17mm发射机构状态
+  // 17mm测速模块状态
   optional uint32 small_shooter = 4;          
-  // 42mm发射机构状态
+  // 42mm测速模块状态
   optional uint32 big_shooter = 5;            
   // 定位模块状态
   optional uint32 uwb = 6;                    
@@ -249,8 +271,8 @@ message RobotModuleStatus {
   optional uint32 capacitor = 9;              
   // 主控状态
   optional uint32 main_controller = 10;       
-  // 激光检测模块状态
-  optional uint32 laser_detection_module = 11;
+  // 是否拥有模块化 42mm 发射机构安装权限（仅重装）（0=未拥有，1=拥有）
+  optional uint32 modular_42mm = 11;
 }
 
 // 2.2.13 RobotPosition
@@ -264,7 +286,7 @@ message RobotPosition {
   optional float z = 3;        
   // 本机器人测速模块的朝向，单位：度，正北为 0度
   optional float yaw = 4;      
-  // 接受到的坐标归属机器人，6/106 为空中机器人，7/107 为哨兵机器人（仅云台手客户端生效）
+  // 接收到的坐标归属机器人，7/107 为哨兵机器人（仅指挥手客户端生效）
   optional uint32 robot_id = 5;
 }
 
@@ -316,7 +338,7 @@ message RobotPathPlanInfo {
 message MapClickInfo {
   // 发送范围（0=指定客户端, 1=除哨兵, 2=包含哨兵）
   optional uint32 is_send_all = 1;
-  // 目标机器人 ID列表（固定 7 字节，如发送给己方英雄和工程机器人，红方需填入 1,2；蓝方需填入 101,102，后续填 0）
+  // 目标机器人 ID列表（固定 7 字节，如发送给己方重装和哨兵机器人，红方需要填入 1，7；蓝方需要填入 101，107，后续填 0）
   optional bytes robot_id = 2;
   // 标记类型（1=攻击, 2=防御, 3=警戒, 4=自定义）
   optional uint32 mode = 3;
@@ -337,7 +359,7 @@ message MapClickInfo {
 message MapClickCmd {
   // 发送范围（0=指定客户端, 1=除哨兵, 2=包含哨兵）
   optional uint32 is_send_all = 1;
-  // 目标机器人 ID列表（固定 7 字节，如发送给己方英雄和工程机器人，红方需填入 1,2；蓝方需填入 101,102，后续填 0）
+  // 目标机器人 ID列表（固定 7 字节，如发送给己方重装和哨兵机器人，红方需要填入 1，7；蓝方需要填入 101，107，后续填 0）
   optional bytes robot_id = 2;
   // 标记类型（1=攻击, 2=防御, 3=警戒, 4=自定义）
   optional uint32 mode = 3;
@@ -356,7 +378,7 @@ message MapClickCmd {
 // 2.2.19 RadarInfoToClient
 // 用途：雷达发送的机器人位置信息
 message RadarInfoToClient {
-  // 按照敌方 1 2 3 4 6 7, 我方 1 2 3 4 6 7 顺序发送的机器人信息
+  // 按照敌方 1 3 4 7, 我方 1 3 4 7 顺序发送的机器人信息
   repeated RadarSingleRobotInfo radar_single_robot_info = 1;
 }
 
@@ -378,7 +400,7 @@ message CustomByteBlock {
 }
 
 // 2.2.21 AssemblyCommand
-// 用途：工程装配指令
+// 用途：重装装配指令
 message AssemblyCommand {
   // 装配操作类型（0=开始兑换, 1=确认装配, 2=取消装配）
   optional uint32 operation = 1;
@@ -403,7 +425,7 @@ message TechCoreMotionStateSync {
   optional uint32 enemy_core_status = 6;
   // 己方装配总剩余时长（仅己方正在四级装配时有效）
   optional uint32 remain_time_all = 7;
-  // 己方单个步骤装配间隔剩余时长（仅己方正在四级装配时有效）
+  // 己方单个步骤装配间隔剩余时长（己方正在四级装配时，或战亡临时激活缓冲期有效）
   optional uint32 remain_time_step = 8;
 }
 
@@ -419,7 +441,7 @@ message RobotPerformanceSelectionCommand {
 }
 
 // 2.2.24 RobotPerformanceSelectionSync
-// 用途：步兵/英雄性能体系状态同步
+// 用途：步兵性能体系状态同步
 message RobotPerformanceSelectionSync {
   // 发射机构性能体系
   optional uint32 shooter = 1;       
@@ -438,28 +460,14 @@ message CommonCommand {
   optional uint32 param = 2;
 }
 
-// 2.2.26 HeroDeployModeEventCommand
-// 用途：英雄部署模式指令
-message HeroDeployModeEventCommand {
-  // 模式（0=退出, 1=进入）
-  optional uint32 mode = 1;
-}
-
-// 2.2.27 DeployModeStatusSync
-// 用途：英雄部署模式状态同步
-message DeployModeStatusSync {
-  // 当前部署模式状态（0为未部署，1为已部署）
-  optional uint32 status = 1;
-}
-
-// 2.2.28 RuneActivateCommand
+// 2.2.26 RuneActivateCommand
 // 用途：能量机关激活指令
 message RuneActivateCommand {
   // 激活（1=开启）
   optional uint32 activate = 1;
 }
 
-// 2.2.29 RuneStatusSync
+// 2.2.27 RuneStatusSync
 // 用途：能量机关状态同步
 message RuneStatusSync {
   // 当前能量机关状态枚举（1=未激活, 2=正在激活, 3=已激活）
@@ -470,7 +478,7 @@ message RuneStatusSync {
   optional float average_rings = 3;
 }
 
-// 2.2.30 SentryStatusSync
+// 2.2.28 SentryStatusSync
 // 用途：哨兵姿态相关信息
 message SentryStatusSync {
   // 姿态 ID（1=进攻姿态, 2=防御姿态, 3=移动姿态）
@@ -481,7 +489,7 @@ message SentryStatusSync {
   optional bool is_powered = 3;
 }
 
-// 2.2.31 DartCommand
+// 2.2.29 DartCommand
 // 用途：飞镖控制指令
 message DartCommand {
   // 目标 ID（1=前哨站, 2=基地固定目标, 3=基地随机固定目标, 4=基地随机移动目标, 5=基地末端移动目标）
@@ -492,7 +500,7 @@ message DartCommand {
   optional bool launch_confirm = 3;
 }
 
-// 2.2.32 DartSelectTargetStatusSync
+// 2.2.30 DartSelectTargetStatusSync
 // 用途：飞镖目标选择状态同步
 message DartSelectTargetStatusSync {
   // 目标 ID
@@ -501,40 +509,30 @@ message DartSelectTargetStatusSync {
   optional uint32 open = 2;
 }
 
-// 2.2.33 SentryCtrlCommand
+// 2.2.31 SentryCtrlCommand
 // 用途：哨兵控制指令请求
 message SentryCtrlCommand {
-  // 指令编号（0=无效, 1=补血点补弹, 3=远程补弹, 4=远程回血, 5=确认复活, 6=确认花费金币复活, 7=切换为进攻姿态, 8=切换为防御姿态, 9=切换为移动姿态, 10=切换为强化进攻姿态, 11=切换为强化防御姿态, 12=切换为强化移动姿态）
+  // 指令编号
+  //  0 = 无效
+  //  1 = 补血点补弹
+  //  3 = 远程补弹
+  //  4 = 远程回血
+  //  5 = 确认复活
+  //  6 = 确认花费金币复活
+  //  7 = 切换为进攻姿态
+  //  8 = 切换为防御姿态
+  //  9 = 切换为移动姿态
+  // 10 = 切换为强化进攻姿态
+  // 11 = 切换为强化防御姿态
+  // 12 = 切换为强化移动姿态
   optional uint32 command_id = 1;
 }
 
-// 2.2.34 SentryCtrlResult
+// 2.2.32 SentryCtrlResult
 // 用途：哨兵控制指令结果反馈
 message SentryCtrlResult {
   // 对应的指令编号
   optional uint32 command_id = 1;
   // 执行结果码（0=成功, 其他=失败）
   optional uint32 result_code = 2;
-}
-
-// 2.2.35 AirSupportCommand
-// 用途：空中支援指令
-message AirSupportCommand {
-  // 指令类型（0=取消空中支援, 1=免费呼叫空中支援, 2=花费金币呼叫空中支援（仍优先使用免费时长）, 3=花费金币解除反制）
-  optional uint32 command_id = 1;
-}
-
-// 2.2.36 AirSupportStatusSync
-// 用途：空中支援状态反馈
-message AirSupportStatusSync {
-  // 空中支援状态（0=未进行空中支援, 1=正在空中支援）
-  optional uint32 airsupport_status = 1;
-  // 免费空中支援剩余时间
-  optional uint32 left_time = 2;
-  // 付费空中支援已花费金币
-  optional uint32 cost_coins = 3;
-  // 当前激光检测模块是否正在检测到被照射（0=未被照射, 1=被照射）
-  optional uint32 is_being_targeted = 4;
-  // 空中机器人被反制状态（0=发射机构因雷达反制被锁定且不可解除, 1=发射机构正常未被反制, 2=发射机构因雷达反制被锁定且可花费金币解除）
-  optional uint32 shooter_status = 5;
 }
