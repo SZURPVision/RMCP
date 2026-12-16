@@ -64,21 +64,21 @@ message GlobalUnitStatus {
   // 己方基地状态（0=拥有100%防御增益; 1=不拥有100%防御增益，护甲未展开; 2=不拥有100%防御增益，护甲展开。下同）
   optional uint32 base_status = 2;          
   // 己方基地阵地控制状态（1 为被己方完全控制，2 为被对方临时控制）
-  optional uint32 base_shield = 3;          
+  optional uint32 base_control_state = 3;          
   // R前哨站当前血量（0=已摧毁）
   optional uint32 outpost_r_health = 4;
   // R前哨站状态 （1 为被己方完全控制，2为被己方临时控制，3 为被对方临时控制，4 为被对方完全控制，下同）
-  optional uint32 outpost_r_status = 5;
+  optional uint32 outpost_r_control_state = 5;
   // 对方基地当前血量（0=已摧毁）
   optional uint32 enemy_base_health = 6;    
   // 对方基地状态
   optional uint32 enemy_base_status = 7;    
   // 对方基地阵地控制状态（1 为被对方完全控制，2 为被己方临时控制）
-  optional uint32 enemy_base_shield = 8;    
+  optional uint32 enemy_base_control_state = 8;    
   // B前哨站当前血量（0=已摧毁）
   optional uint32 outpost_b_health = 9;
   // B前哨站状态
-  optional uint32 outpost_b_status = 10;
+  optional uint32 outpost_b_control_state = 10;
   // 所有机器人血量（按己方 1、3、4、7 号，对方 1、3、4、7 号的顺序发送）
   repeated uint32 robot_health = 11;        
   // 己方机器人剩余累计发弹量
